@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="glass_ink">#101D32</color>
+    <attr name="glassGlow" format="color" />
+    <attr name="glassViolet" format="color" />
+    <attr name="glassNear" format="color" />
+    <attr name="glassFar" format="color" />
+    <attr name="glassEdge" format="color" />
+    <attr name="glassAccent" format="color" />
+    <style name="GlassToolbarTitle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:textColor">#F5FAFF</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">-0.015</item>
+    </style>
+</resources>

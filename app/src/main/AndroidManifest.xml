@@ -32,9 +32,9 @@
         android:name=".App"
         android:allowBackup="true"
         android:banner="@mipmap/newpipe_tv_banner"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/glass_launcher"
         android:label="@string/app_name"
-        android:logo="@mipmap/ic_launcher"
+        android:logo="@mipmap/glass_launcher"
         android:resizeableActivity="true"
         android:theme="@style/OpeningTheme"
         android:memtagMode="async"
@@ -421,6 +421,6 @@
         <meta-data android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
         <meta-data android:name="com.google.android.gms.car.notification.SmallIcon"
-            android:resource="@mipmap/ic_launcher" />
+            android:resource="@mipmap/glass_launcher" />
     </application>
 </manifest>

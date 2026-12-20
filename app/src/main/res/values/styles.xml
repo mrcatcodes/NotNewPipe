@@ -24,6 +24,12 @@
 
     <!-- Light Theme -->
     <style name="Base.V21.LightTheme" parent="Base">
+        <item name="glassGlow">#4130C9B6</item>
+        <item name="glassViolet">#358585FE</item>
+        <item name="glassNear">#E6FFFFFF</item>
+        <item name="glassFar">#8BF5F9FF</item>
+        <item name="glassEdge">#BAFFFFFF</item>
+        <item name="glassAccent">#075C60</item>
         <item name="colorPrimary">@color/light_youtube_primary_color</item>
         <item name="colorPrimaryDark">@color/light_youtube_primary_color</item>
         <item name="colorAccent">@color/light_youtube_accent_color</item>
@@ -48,6 +54,12 @@
 
     <!-- Dark Theme -->
     <style name="Base.V21.DarkTheme" parent="Base">
+        <item name="glassGlow">#4520A99C</item>
+        <item name="glassViolet">#423F39A2</item>
+        <item name="glassNear">#B633435B</item>
+        <item name="glassFar">#841C243F</item>
+        <item name="glassEdge">#38D0EEFF</item>
+        <item name="glassAccent">#79F7D4</item>
         <item name="colorPrimary">@color/dark_youtube_primary_color</item>
         <item name="colorPrimaryDark">@color/dark_youtube_primary_color</item>
         <item name="colorAccent">@color/dark_youtube_accent_color</item>
@@ -72,6 +84,12 @@
 
     <!-- Black Theme -->
     <style name="Base.V21.BlackTheme" parent="DarkTheme">
+        <item name="glassGlow">#00000000</item>
+        <item name="glassViolet">#00000000</item>
+        <item name="glassNear">#B2171C24</item>
+        <item name="glassFar">#B0070B10</item>
+        <item name="glassEdge">#35A7C5CC</item>
+        <item name="glassAccent">#79F7D4</item>
         <item name="android:windowBackground">@color/black_background_color</item>
         <item name="windowBackground">@color/black_background_color</item>
 

@@ -5,7 +5,7 @@
     android:id="@+id/video_item_detail"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/windowBackground"
+    android:background="@drawable/glass_backdrop"
     android:focusableInTouchMode="true">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -402,6 +402,9 @@
                     <!-- CONTROLS -->
                     <LinearLayout
                         android:id="@+id/detail_control_panel"
+                        android:background="@drawable/glass_surface"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -603,7 +606,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:alpha="0.9"
-        android:background="?attr/windowBackground">
+        android:background="@drawable/glass_surface">
 
         <ImageButton
             android:id="@+id/overlay_thumbnail"

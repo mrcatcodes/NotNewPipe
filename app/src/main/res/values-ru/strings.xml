@@ -131,7 +131,7 @@
     <string name="notification_channel_description">Уведомления для плеера NewPipe</string>
     <string name="settings_category_downloads_title">Скачать</string>
     <string name="settings_file_charset_title">Допустимые символы имён файлов</string>
-    <string name="settings_file_replacement_character_summary">Заменяет недопустимые символы</string>&gt;
+    <string name="settings_file_replacement_character_summary">Заменяет недопустимые символы</string>
     <string name="settings_file_replacement_character_title">Символ для замены</string>
     <string name="charset_letters_and_digits">Буквы и цифры</string>
     <string name="charset_most_special_characters">Большинство спецсимволов</string>
