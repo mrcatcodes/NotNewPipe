@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.AppCompatTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/service"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/glass_item"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="52dp"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:drawablePadding="16dp"
+    android:drawableTint="?attr/glassAccent"
+    android:fontFamily="sans-serif-medium"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="16sp" />

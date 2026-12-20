@@ -4,6 +4,12 @@
 
 NotNewPipe is an independent fork of [NewPipe](https://github.com/TeamNewPipe/NewPipe) for watching, listening and revisiting specific parts of a video. It keeps NewPipe’s multi-service playback, subscriptions, downloads, playlists, background audio and pop-up player. The Android changes live on the **glass** branch.
 
+## Search from Home
+
+Enter a query once, then tap a service. Go back to Home to try the same text on another service. The search button uses your selected service. Choosing another row leaves the default unchanged. History, downloads and saved moments are one tap away.
+
+Home is the first tab on a fresh installation. The next tab opens the selected service’s usual discovery feed. Existing saved tabs keep their order. To add, move or remove Home, edit the main page tabs in settings.
+
 ## Try the new controls
 
 Open a video and start playback. The new controls sit below the video on phones and in the detail pane on larger screens.

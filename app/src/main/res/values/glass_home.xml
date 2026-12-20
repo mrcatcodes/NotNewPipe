@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_home">Home</string>
+    <string name="glass_query">Search videos and music</string>
+    <string name="glass_choose">Search with</string>
+    <string name="glass_library">Your library</string>
+    <string name="glass_search_on">Search on %1$s</string>
+    <style name="GlassHeading">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+</resources>

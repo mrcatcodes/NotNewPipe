@@ -21,6 +21,17 @@ public class TabsJsonHelperTest {
     private static final String JSON_TAB_ID_KEY = "tab_id";
 
     @Test
+    public void homeIsDefaultAndCanBeRemovedOrReordered()
+            throws TabsJsonHelper.InvalidJsonException {
+        assertEquals(Tab.Type.HOME.getTab(), TabsJsonHelper.getDefaultTabs().get(0));
+        final List<Tab> custom = List.of(Tab.Type.HISTORY.getTab(), Tab.Type.FEED.getTab());
+        assertEquals(custom, TabsJsonHelper.getTabsFromJson(TabsJsonHelper.getJsonToSave(custom)));
+        final List<Tab> reordered = List.of(Tab.Type.HISTORY.getTab(), Tab.Type.HOME.getTab());
+        final String json = TabsJsonHelper.getJsonToSave(reordered);
+        assertEquals(reordered, TabsJsonHelper.getTabsFromJson(json));
+    }
+
+    @Test
     public void testEmptyAndNullRead() throws TabsJsonHelper.InvalidJsonException {
         final List<Tab> defaultTabs = TabsJsonHelper.getDefaultTabs();
 
