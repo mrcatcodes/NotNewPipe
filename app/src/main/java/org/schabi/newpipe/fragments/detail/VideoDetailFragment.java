@@ -52,6 +52,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.view.SoftwareKeyboardControllerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
@@ -2307,6 +2308,12 @@ public final class VideoDetailFragment
                 mainFragment.requestFocus();
             }
         } else {
+            // Search may still own the keyboard when the mini player slides over it.
+            final View focused = toolbar.findFocus();
+            if (focused != null && focused.onCheckIsTextEditor()) {
+                new SoftwareKeyboardControllerCompat(focused).hide();
+                focused.clearFocus();
+            }
             mainFragment.setDescendantFocusability(blockDescendants);
             toolbar.setDescendantFocusability(blockDescendants);
             ((ViewGroup) requireView()).setDescendantFocusability(afterDescendants);

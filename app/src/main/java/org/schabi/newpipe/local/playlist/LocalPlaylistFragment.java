@@ -11,7 +11,10 @@ import static org.schabi.newpipe.local.playlist.PlayListShareMode.YOUTUBE_TEMP_P
 import static org.schabi.newpipe.util.ThemeHelper.shouldUseGridLayout;
 
 
+import android.content.ClipData;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.text.InputType;
@@ -30,6 +33,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.FileProvider;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
@@ -72,9 +76,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistStreamEntry>, Void>
         implements PlaylistControlViewHolder, DebounceSavable {
@@ -398,30 +402,36 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
      */
     private void sharePlaylist(final PlayListShareMode shareMode) {
         final Context context = requireContext();
-
+        final String title = name;
+        // A database change after a share must not launch another chooser.
         disposables.add(playlistManager.getPlaylistStreams(playlistId)
-            .flatMapSingle(playlist -> Single.just(export(
-
-                shareMode,
-                playlist,
-                context
-            )))
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(
-                urlsText -> {
-
-                    final String content = shareMode == WITH_TITLES
-                        ? context.getString(R.string.share_playlist_content_details,
-                                            name,
-                                            urlsText
-                                           )
-                        : urlsText;
-
-                    ShareUtils.shareText(context, name, content);
-                },
-                throwable -> showUiErrorSnackbar(this, "Sharing playlist", throwable)
-            )
-        );
+                .firstOrError()
+                .observeOn(Schedulers.io())
+                .map(playlist -> {
+                    final String urls = export(shareMode, playlist, context);
+                    final String text = shareMode == WITH_TITLES
+                            ? context.getString(R.string.share_playlist_content_details, title, urls)
+                            : urls;
+                    final Intent intent = new Intent(Intent.ACTION_SEND).setType("text/plain");
+                    if (!TextUtils.isEmpty(title) && title.length() <= 512) {
+                        intent.putExtra(Intent.EXTRA_TITLE, title);
+                        intent.putExtra(Intent.EXTRA_SUBJECT, title);
+                    }
+                    if (PlaylistExport.needsFile(text)) {
+                        final Uri uri = FileProvider.getUriForFile(context,
+                                context.getPackageName() + ".playlists",
+                                PlaylistExport.write(context.getCacheDir(), text));
+                        intent.putExtra(Intent.EXTRA_STREAM, uri);
+                        intent.setClipData(ClipData.newRawUri("Playlist", uri));
+                        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } else {
+                        intent.putExtra(Intent.EXTRA_TEXT, text);
+                    }
+                    return intent;
+                })
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(intent -> ShareUtils.openAppChooser(context, intent, false),
+                        error -> showUiErrorSnackbar(this, "Sharing playlist", error)));
     }
 
     public void removeWatchedStreams(final boolean removePartiallyWatched) {

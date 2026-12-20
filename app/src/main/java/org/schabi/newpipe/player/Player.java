@@ -55,6 +55,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.AudioManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -207,6 +209,10 @@ public final class Player implements PlaybackListener, Listener {
     /*//////////////////////////////////////////////////////////////////////////
     // Player
     //////////////////////////////////////////////////////////////////////////*/
+
+    private final Handler retryHandler = new Handler(Looper.getMainLooper());
+    private final PlaybackRetry retryBudget = new PlaybackRetry();
+    private final Runnable clearRetryBudget = retryBudget::reset;
 
     private ExoPlayer simpleExoPlayer;
     private AudioReactor audioReactor;
@@ -673,6 +679,8 @@ public final class Player implements PlaybackListener, Listener {
         if (DEBUG) {
             Log.d(TAG, "destroyPlayer() called");
         }
+        retryHandler.removeCallbacksAndMessages(null);
+        retryBudget.reset();
         UIs.call(PlayerUi::destroyPlayer);
 
         if (!exoPlayerIsNull()) {
@@ -738,6 +746,7 @@ public final class Player implements PlaybackListener, Listener {
     }
 
     public void reloadPlayQueueManager() {
+        retryHandler.removeCallbacksAndMessages(null);
         if (playQueueManager != null) {
             playQueueManager.dispose();
         }
@@ -757,6 +766,7 @@ public final class Player implements PlaybackListener, Listener {
     }
 
     public void smoothStopForImmediateReusing() {
+        retryHandler.removeCallbacksAndMessages(null);
         // Pausing would make transition from one stream to a new stream not smooth, so only stop
         simpleExoPlayer.stop();
         setRecovery();
@@ -1064,6 +1074,15 @@ public final class Player implements PlaybackListener, Listener {
                 ? com.google.android.exoplayer2.Player.STATE_IDLE
                 : simpleExoPlayer.getPlaybackState();
         updatePlaybackState(playWhenReady, playbackState);
+    }
+
+    @Override
+    public void onIsPlayingChanged(final boolean playing) {
+        retryHandler.removeCallbacks(clearRetryBudget);
+        if (playing) {
+            // A brief READY transition on a failing source must not buy unlimited retries.
+            retryHandler.postDelayed(clearRetryBudget, PlaybackRetry.STABLE_PLAYBACK_MS);
+        }
     }
 
     @Override
@@ -1555,6 +1574,7 @@ public final class Player implements PlaybackListener, Listener {
     public void onPlayerError(@NonNull final PlaybackException error) {
         Log.e(TAG, "ExoPlayer - onPlayerError() called with:", error);
 
+        retryHandler.removeCallbacksAndMessages(null);
         saveStreamProgressState();
         boolean isCatchableException = false;
 
@@ -1587,9 +1607,21 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_IO_NETWORK_CONNECTION_FAILED:
             case ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT:
             case ERROR_CODE_UNSPECIFIED:
-                // Reload playback on unexpected errors:
+                // Retrying an expired source synchronously can spin while offline.
+                final PlayQueueItem failedItem = playQueue == null ? null : playQueue.getItem();
+                final long delay = retryBudget.nextDelayMs(failedItem);
+                if (delay == PlaybackRetry.STOP || exoPlayerIsNull()) {
+                    onPlaybackShutdown();
+                    break;
+                }
+                isCatchableException = true;
                 setRecovery();
-                reloadPlayQueueManager();
+                retryHandler.postDelayed(() -> {
+                    if (playQueue != null && playQueue.getItem() == failedItem && isStopped()
+                            && getPlayWhenReady()) {
+                        reloadPlayQueueManager();
+                    }
+                }, delay);
                 break;
             default:
                 // API, remote and renderer errors belong here:
@@ -1768,6 +1800,7 @@ public final class Player implements PlaybackListener, Listener {
         }
 
         if (isStopped()) {
+            retryBudget.reset();
             // Some phones suspend a paused player after 10 minutes. This causes the player to
             // enter STATE_IDLE, causing playback to fail. So we try to recover from that here.
             reloadPlayQueueManager();
@@ -1785,6 +1818,7 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
 
+        retryHandler.removeCallbacksAndMessages(null);
         simpleExoPlayer.pause();
         saveStreamProgressState();
     }
