@@ -21,8 +21,8 @@ val buildConfigGenerator by tasks.registering(Sync::class) {
         package $buildConfigPackage
 
         object BuildConfig {
-            const val VERSION_NAME = "$NEWPIPE_VERSION_NAME"
-            const val APP_NAME = "NewPipe"
+            const val VERSION_NAME = "$NEWPIPE_VERSION_NAME-glass.1"
+            const val APP_NAME = "NotNewPipe"
         }
     """.trimIndent()
     from(resources.text.fromString(rawClass)) {
