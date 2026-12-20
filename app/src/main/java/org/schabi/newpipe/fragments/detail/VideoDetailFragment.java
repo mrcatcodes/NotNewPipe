@@ -52,8 +52,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import androidx.core.view.SoftwareKeyboardControllerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.SoftwareKeyboardControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
@@ -89,6 +89,7 @@ import org.schabi.newpipe.fragments.EmptyFragment;
 import org.schabi.newpipe.fragments.MainFragment;
 import org.schabi.newpipe.fragments.list.comments.CommentsFragment;
 import org.schabi.newpipe.fragments.list.videos.RelatedItemsFragment;
+import org.schabi.newpipe.glass.GlassControls;
 import org.schabi.newpipe.ktx.AnimationType;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
@@ -232,6 +233,7 @@ public final class VideoDetailFragment
     @Nullable
     private PlayerService playerService;
     private Player player;
+    @Nullable private GlassControls glassControls;
     private final PlayerHolder playerHolder = PlayerHolder.getInstance();
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -246,6 +248,7 @@ public final class VideoDetailFragment
     public void onPlayerConnected(@NonNull final Player connectedPlayer,
                                   final boolean playAfterConnect) {
         player = connectedPlayer;
+        updateGlassControls();
 
         // It will do nothing if the player is not in fullscreen mode
         hideSystemUiIfNeeded();
@@ -280,6 +283,7 @@ public final class VideoDetailFragment
     @Override
     public void onPlayerDisconnected() {
         player = null;
+        updateGlassControls();
         // the binding could be null at this point, if the app is finishing
         if (binding != null) {
             restoreDefaultBrightness();
@@ -436,6 +440,7 @@ public final class VideoDetailFragment
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        glassControls = null;
         binding = null;
     }
 
@@ -622,6 +627,9 @@ public final class VideoDetailFragment
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);
 
+        glassControls = new GlassControls(activity, binding.glassControls,
+                () -> player, () -> currentInfo);
+        getViewLifecycleOwner().getLifecycle().addObserver(glassControls);
         pageAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(pageAdapter);
         binding.tabLayout.setupWithViewPager(binding.viewPager);
@@ -1524,6 +1532,7 @@ public final class VideoDetailFragment
         CoilUtils.dispose(binding.detailSubChannelThumbnailView);
         CoilUtils.dispose(binding.overlayThumbnail);
         CoilUtils.dispose(binding.detailUploaderThumbnailView);
+        binding.glassAmbient.setImageDrawable(null);
         binding.detailThumbnailImageView.setImageBitmap(null);
         binding.detailSubChannelThumbnailView.setImageBitmap(null);
     }
@@ -1533,6 +1542,7 @@ public final class VideoDetailFragment
         super.handleResult(info);
 
         currentInfo = info;
+        updateGlassControls();
         setInitialData(info.getServiceId(), info.getOriginalUrl(), info.getName(), playQueue);
 
         updateTabs(info);
@@ -1615,7 +1625,7 @@ public final class VideoDetailFragment
 
         checkUpdateProgressInfo(info);
         CoilHelper.INSTANCE.loadDetailsThumbnail(binding.detailThumbnailImageView,
-                info.getThumbnails());
+                info.getThumbnails(), binding.glassAmbient);
         showMetaInfoInTextView(info.getMetaInfo(), binding.detailMetaInfoTextView,
                 binding.detailMetaInfoSeparator, disposables);
 
@@ -1824,11 +1834,18 @@ public final class VideoDetailFragment
         }
     }
 
+    private void updateGlassControls() {
+        if (glassControls != null) {
+            glassControls.update();
+        }
+    }
+
     @Override
     public void onPlaybackUpdate(final int state,
                                  final int repeatMode,
                                  final boolean shuffled,
                                  final PlaybackParameters parameters) {
+        updateGlassControls();
         setOverlayPlayPauseImage(player != null && player.isPlaying());
 
         switch (state) {
@@ -1849,11 +1866,13 @@ public final class VideoDetailFragment
                                  final int duration,
                                  final int bufferPercent) {
         // Progress updates every second even if media is paused. It's useless until playing
-        if (!player.isPlaying() || playQueue == null) {
+        if (player == null || !player.isPlaying() || playQueue == null) {
             return;
         }
 
-        if (player.getPlayQueue().getItem().getUrl().equals(url)) {
+        final PlayQueue activeQueue = player.getPlayQueue();
+        final PlayQueueItem active = activeQueue == null ? null : activeQueue.getItem();
+        if (active != null && active.getUrl().equals(url)) {
             updatePlaybackProgress(currentProgress, duration);
         }
     }
@@ -1881,6 +1900,7 @@ public final class VideoDetailFragment
         }
 
         currentInfo = info;
+        updateGlassControls();
         setInitialData(info.getServiceId(), info.getUrl(), info.getName(), queue);
         setAutoPlay(false);
         // Delay execution just because it freezes the main thread, and while playing

@@ -13,4 +13,52 @@
         <item name="android:textSize">20sp</item>
         <item name="android:letterSpacing">-0.015</item>
     </style>
+    <style name="GlassTool">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:padding">6dp</item>
+        <item name="android:drawablePadding">3dp</item>
+        <item name="android:background">@drawable/glass_item</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/glassAccent</item>
+        <item name="android:drawableTint">?attr/glassAccent</item>
+    </style>
+
+    <string name="glass_moments">Moments</string>
+    <string name="glass_my_moments">Saved moments</string>
+    <string name="glass_none">Tap Moments under a playing video to save a timestamp with a note.</string>
+    <string name="glass_here">Save at %1$s</string>
+    <string name="glass_saved">Moment saved at %1$s</string>
+    <string name="glass_label">Note (optional)</string>
+    <string name="glass_save">Save</string>
+    <string name="glass_jump">Jump to %1$s</string>
+    <string name="glass_delete">Delete this moment?</string>
+    <string name="glass_loop">A–B loop</string>
+    <string name="glass_start_b">Set B</string>
+    <string name="glass_start_a">Start set at %1$s. Tap Set B at least one second later. Hold to clear.</string>
+    <string name="glass_invalid_loop">Choose two points at least one second apart, before the end of the video.</string>
+    <string name="glass_stop_loop">Stop loop</string>
+    <string name="glass_clear_loop">Loop cleared</string>
+    <string name="glass_range">Looping from %1$s to %2$s</string>
+    <string name="glass_timer">Sleep timer</string>
+    <string name="glass_timer_left">Sleep timer · %1$s left</string>
+    <string name="glass_minutes">%1$d min</string>
+    <string name="glass_cancel_timer">Turn off timer</string>
+    <string name="glass_timer_off">Sleep timer off</string>
+    <string name="glass_timer_on">Playback will pause in %1$d minutes</string>
+    <string name="glass_start_player">Start playback first.</string>
+    <string name="glass_seekable">Play a seekable video or audio track first.</string>
+    <string name="glass_ambient_key" translatable="false">notnewpipe_ambient</string>
+    <string name="glass_ambient_title">Ambient glass</string>
+    <string name="glass_ambient_summary">Blur the cover image behind the controls when you open a video.</string>
+    <string name="glass_report_notice">Check the report for private links and comments before sharing it. This fork is maintained separately from NewPipe.</string>
+    <string name="glass_copy_report">Copy report</string>
+    <string name="glass_source">View NotNewPipe source</string>
+    <string name="glass_source_url" translatable="false">https://github.com/mrcatcodes/NotNewPipe/tree/glass</string>
 </resources>

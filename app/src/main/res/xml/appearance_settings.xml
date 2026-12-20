@@ -66,4 +66,11 @@
         app:singleLineTitle="false"
         app:iconSpaceReserved="false" />
 
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/glass_ambient_key"
+        android:summary="@string/glass_ambient_summary"
+        android:title="@string/glass_ambient_title"
+        app:iconSpaceReserved="false" />
+
 </PreferenceScreen>

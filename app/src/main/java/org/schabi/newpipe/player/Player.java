@@ -210,6 +210,12 @@ public final class Player implements PlaybackListener, Listener {
     // Player
     //////////////////////////////////////////////////////////////////////////*/
 
+    private final PlaybackTools playbackTools = new PlaybackTools(this);
+
+    public PlaybackTools getPlaybackTools() {
+        return playbackTools;
+    }
+
     private final Handler retryHandler = new Handler(Looper.getMainLooper());
     private final PlaybackRetry retryBudget = new PlaybackRetry();
     private final Runnable clearRetryBudget = retryBudget::reset;
@@ -681,6 +687,7 @@ public final class Player implements PlaybackListener, Listener {
         }
         retryHandler.removeCallbacksAndMessages(null);
         retryBudget.reset();
+        playbackTools.clearLoop();
         UIs.call(PlayerUi::destroyPlayer);
 
         if (!exoPlayerIsNull()) {
@@ -710,6 +717,7 @@ public final class Player implements PlaybackListener, Listener {
         saveStreamProgressState();
         setRecovery();
         stopActivityBinding();
+        playbackTools.cancelTimer();
 
         destroyPlayer();
         unregisterBroadcastReceiver();
@@ -1150,6 +1158,7 @@ public final class Player implements PlaybackListener, Listener {
             Log.d(TAG, "Playback - onPlaybackBlock() called");
         }
 
+        playbackTools.clearLoop();
         currentItem = null;
         currentMetadata = null;
         simpleExoPlayer.stop();
@@ -1477,6 +1486,9 @@ public final class Player implements PlaybackListener, Listener {
 
         // Refresh the playback if there is a transition to the next video
         final int newIndex = newPosition.mediaItemIndex;
+        if (newIndex != oldPosition.mediaItemIndex) {
+            playbackTools.clearLoop();
+        }
         switch (discontinuityReason) {
             case DISCONTINUITY_REASON_AUTO_TRANSITION:
             case DISCONTINUITY_REASON_REMOVE:
@@ -1714,6 +1726,7 @@ public final class Player implements PlaybackListener, Listener {
                 || currentItem.getServiceId() != item.getServiceId()
                 || !currentItem.getUrl().equals(item.getUrl());
 
+        playbackTools.syncItem(item);
         currentItem = item;
 
         if (playQueueIndex != playQueue.getIndex()) {

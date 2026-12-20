@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="8dp"
+    android:layout_marginEnd="8dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/moments"
+        style="@style/GlassTool"
+        android:drawableTop="@drawable/ic_glass_moments"
+        android:text="@string/glass_moments" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/loop"
+        style="@style/GlassTool"
+        android:layout_marginStart="6dp"
+        android:layout_marginEnd="6dp"
+        android:drawableTop="@drawable/ic_repeat"
+        android:text="@string/glass_loop" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/sleep"
+        style="@style/GlassTool"
+        android:drawableTop="@drawable/ic_glass_sleep"
+        android:text="@string/glass_timer" />
+</LinearLayout>

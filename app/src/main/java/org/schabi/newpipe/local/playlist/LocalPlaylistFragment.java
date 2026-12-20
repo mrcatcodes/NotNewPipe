@@ -410,7 +410,8 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                 .map(playlist -> {
                     final String urls = export(shareMode, playlist, context);
                     final String text = shareMode == WITH_TITLES
-                            ? context.getString(R.string.share_playlist_content_details, title, urls)
+                            ? context.getString(R.string.share_playlist_content_details,
+                                    title, urls)
                             : urls;
                     final Intent intent = new Intent(Intent.ACTION_SEND).setType("text/plain");
                     if (!TextUtils.isEmpty(title) && title.length() <= 512) {

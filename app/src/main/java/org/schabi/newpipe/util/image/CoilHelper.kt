@@ -1,10 +1,17 @@
 package org.schabi.newpipe.util.image
 
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
 import android.util.Log
+import android.view.View
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
+import androidx.preference.PreferenceManager
+import coil3.asDrawable
 import coil3.executeBlocking
 import coil3.imageLoader
 import coil3.request.Disposable
@@ -109,12 +116,31 @@ object CoilHelper {
         return context.imageLoader.enqueue(request)
     }
 
+    @JvmOverloads
     fun loadDetailsThumbnail(
         target: ImageView,
-        images: List<Image>
+        images: List<Image>,
+        ambient: ImageView? = null
     ) {
         val url = ImageStrategy.choosePreferredImage(images)
-        loadImageDefault(target, url, R.drawable.placeholder_thumbnail_video, false)
+        val context = target.context
+        val request = getImageRequest(context, url, R.drawable.placeholder_thumbnail_video, false)
+            .target(target)
+        ambient?.setImageDrawable(null)
+        if (ambient != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            context.getSystemService(ActivityManager::class.java)?.isLowRamDevice == false &&
+            PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(context.getString(R.string.glass_ambient_key), true)
+        ) {
+            // Reuse the decoded cover. Only this layer is blurred, never the video or text.
+            request.listener(onSuccess = { _, result ->
+                val radius = 32f * context.resources.displayMetrics.density
+                ambient.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
+                ambient.setImageDrawable(result.image.asDrawable(context.resources))
+                ambient.visibility = View.VISIBLE
+            })
+        }
+        context.imageLoader.enqueue(request.build())
     }
 
     fun loadBanner(

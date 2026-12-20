@@ -70,6 +70,22 @@ public final class PlayerHolder {
         return getPlayer().map(Player::getPlayerType).orElse(null);
     }
 
+    // Jump in the existing queue when a saved moment belongs to its current stream.
+    public boolean seekToMoment(final int serviceId, final String url, final long position) {
+        final Player player = getPlayer().orElse(null);
+        if (player == null || player.getPlayerType() != PlayerType.MAIN) {
+            return false;
+        }
+        final StreamInfo info = player.getCurrentStreamInfo().orElse(null);
+        if (info == null || info.getServiceId() != serviceId || !url.equals(info.getUrl())
+                || !player.getPlaybackTools().canMark(info)) {
+            return false;
+        }
+        player.getPlaybackTools().clearLoop();
+        player.getPlaybackTools().seekExact(position);
+        return true;
+    }
+
     public boolean isPlaying() {
         return getPlayer().map(Player::isPlaying).orElse(false);
     }

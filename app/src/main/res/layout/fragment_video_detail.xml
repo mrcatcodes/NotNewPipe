@@ -8,6 +8,15 @@
     android:background="@drawable/glass_backdrop"
     android:focusableInTouchMode="true">
 
+    <ImageView
+        android:id="@+id/glass_ambient"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.16"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/detail_main_content"
         android:layout_width="match_parent"
@@ -398,6 +407,10 @@
                                 tools:visibility="visible" />
                         </RelativeLayout>
                     </RelativeLayout>
+
+                    <include
+                        android:id="@+id/glass_controls"
+                        layout="@layout/glass_playback_bar" />
 
                     <!-- CONTROLS -->
                     <LinearLayout

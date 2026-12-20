@@ -7,6 +7,15 @@
     android:layout_height="match_parent"
     android:background="@drawable/glass_backdrop">
 
+    <ImageView
+        android:id="@+id/glass_ambient"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.16"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -412,12 +421,16 @@
                             </RelativeLayout>
                         </RelativeLayout>
 
+                        <include
+                            android:id="@+id/glass_controls"
+                            layout="@layout/glass_playback_bar" />
+
                         <!-- CONTROLS -->
                         <LinearLayout
                             android:id="@+id/detail_control_panel"
-                        android:background="@drawable/glass_surface"
-                        android:layout_marginStart="8dp"
-                        android:layout_marginEnd="8dp"
+                            android:background="@drawable/glass_surface"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="8dp"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:descendantFocusability="afterDescendants"

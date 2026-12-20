@@ -1,7 +1,9 @@
 package org.schabi.newpipe.settings;
 
+import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.widget.Toast;
@@ -18,6 +20,14 @@ public class AppearanceSettingsFragment extends BasePreferenceFragment {
     @Override
     public void onCreatePreferences(final Bundle savedInstanceState, final String rootKey) {
         addPreferencesFromResourceRegistry();
+
+        final Preference ambient = findPreference(getString(R.string.glass_ambient_key));
+        if (ambient != null) {
+            final ActivityManager manager =
+                    requireContext().getSystemService(ActivityManager.class);
+            ambient.setVisible(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    && manager != null && !manager.isLowRamDevice());
+        }
 
         final String themeKey = getString(R.string.theme_key);
         // the key of the active theme when settings were opened (or recreated after theme change)
